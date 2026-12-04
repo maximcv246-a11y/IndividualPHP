@@ -381,49 +381,43 @@ The Shawshank Redemption	1994	Drama	9.3
 5. Новая учётная запись сохраняется с ролью admin.
 6. Созданный пользователь может войти в систему и получить административные права.
 ## 4.6. Структура базы данных
-Для хранения данных приложения используется SQLite. При первом запуске приложения создаётся файл movie_catalog.sqlite и необходимые таблицы.
+Для хранения информации в приложении используется база данных SQLite. При первом запуске приложения автоматически создаётся файл movie_catalog.sqlite, в котором создаются необходимые таблицы.
 
-В базе данных предусмотрены две основные таблицы:
-- users — информация о пользователях;
-- movies — информация о фильмах.
+База данных состоит из двух основных таблиц: users и movies.
 Таблица users
-Таблица предназначена для хранения учётных записей пользователей.
+Таблица users предназначена для хранения информации о зарегистрированных пользователях приложения.
 Поле	Тип данных	Описание
 id	INTEGER	Уникальный идентификатор пользователя
-username	TEXT	Имя пользователя, уникальное
-email	TEXT	Электронная почта, уникальная
+username	TEXT	Имя пользователя (уникальное)
+email	TEXT	Адрес электронной почты (уникальный)
 password	TEXT	Хеш пароля
 role	TEXT	Роль пользователя (user или admin)
 
-Первичный ключ таблицы — id. Поля username и email имеют ограничение UNIQUE, что предотвращает создание нескольких пользователей с одинаковыми логинами или адресами электронной почты.
+Поле id является первичным ключом таблицы. Поля username и email имеют ограничение UNIQUE, которое не позволяет создавать несколько аккаунтов с одинаковым именем пользователя или адресом электронной почты.
 
-Поле role имеет значение по умолчанию user. Допускаются только значения user и admin.
+Поле role по умолчанию получает значение user. Также предусмотрена проверка, которая разрешает использовать только две роли: user и admin.
 Таблица movies
-Таблица предназначена для хранения информации о фильмах.
+Таблица movies предназначена для хранения информации о фильмах, добавленных в каталог.
 Поле	Тип данных	Описание
 id	INTEGER	Уникальный идентификатор фильма
 title	TEXT	Название фильма
 year	INTEGER	Год выпуска
-genre	TEXT	Жанр
-rating	REAL	Рейтинг от 0 до 10
+genre	TEXT	Жанр фильма
+rating	REAL	Рейтинг фильма от 0 до 10
 description	TEXT	Описание фильма
 created_by	INTEGER	Идентификатор пользователя, добавившего фильм
 
-Первичный ключ таблицы — id. Поле created_by является внешним ключом, связанным с users.id.
+Поле id является первичным ключом таблицы. Поле created_by используется в качестве внешнего ключа и связывает фильм с пользователем, который его добавил.
 
-При удалении пользователя, связанного с фильмом, используется ON DELETE SET NULL. Это означает, что фильм остаётся в каталоге, но связь с удалённым пользователем теряется.
+Для внешнего ключа предусмотрено ограничение ON DELETE SET NULL. Это означает, что при удалении пользователя добавленные им фильмы остаются в каталоге, но значение created_by становится NULL.
 Связь между таблицами
-Между таблицами users и movies реализована связь типа один ко многим (One-to-Many).
+Между таблицами users и movies установлена связь типа один ко многим (One-to-Many).
 
-Один пользователь может добавить несколько фильмов, но каждая запись фильма может быть связана с одним пользователем.
-#chatgpt-mermaid-_r_q5_{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;fill:rgb(13, 13, 13);}@keyframes edge-animation-frame{from{stroke-dashoffset:0;}}@keyframes dash{to{stroke-dashoffset:0;}}#chatgpt-mermaid-_r_q5_ .edge-animation-slow{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 50s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-_r_q5_ .edge-animation-fast{stroke-dasharray:9,5!important;stroke-dashoffset:900;animation:dash 20s linear infinite;stroke-linecap:round;}#chatgpt-mermaid-_r_q5_ .error-icon{fill:rgb(243, 243, 243);}#chatgpt-mermaid-_r_q5_ .error-text{fill:rgb(13, 13, 13);stroke:rgb(13, 13, 13);}#chatgpt-mermaid-_r_q5_ .edge-thickness-normal{stroke-width:1px;}#chatgpt-mermaid-_r_q5_ .edge-thickness-thick{stroke-width:3.5px;}#chatgpt-mermaid-_r_q5_ .edge-pattern-solid{stroke-dasharray:0;}#chatgpt-mermaid-_r_q5_ .edge-thickness-invisible{stroke-width:0;fill:none;}#chatgpt-mermaid-_r_q5_ .edge-pattern-dashed{stroke-dasharray:3;}#chatgpt-mermaid-_r_q5_ .edge-pattern-dotted{stroke-dasharray:2;}#chatgpt-mermaid-_r_q5_ .marker{fill:rgb(143, 143, 143);stroke:rgb(143, 143, 143);}#chatgpt-mermaid-_r_q5_ .marker.cross{stroke:rgb(143, 143, 143);}#chatgpt-mermaid-_r_q5_ svg{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";font-size:16px;}#chatgpt-mermaid-_r_q5_ p{margin:0;}#chatgpt-mermaid-_r_q5_ .entityBox{fill:rgb(222, 234, 251);stroke:rgb(83, 154, 248);}#chatgpt-mermaid-_r_q5_ .relationshipLabelBox{fill:rgb(243, 243, 243);opacity:0.7;background-color:rgb(243, 243, 243);}#chatgpt-mermaid-_r_q5_ .relationshipLabelBox rect{opacity:0.5;}#chatgpt-mermaid-_r_q5_ .labelBkg{background-color:rgba(243, 243, 243, 0.5);}#chatgpt-mermaid-_r_q5_ .edgeLabel{background-color:rgb(252, 252, 252);}#chatgpt-mermaid-_r_q5_ .edgeLabel .label rect{fill:rgb(252, 252, 252);}#chatgpt-mermaid-_r_q5_ .edgeLabel .label text{fill:rgb(13, 13, 13);}#chatgpt-mermaid-_r_q5_ .edgeLabel .label{fill:rgb(83, 154, 248);font-size:14px;}#chatgpt-mermaid-_r_q5_ .label{font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";color:rgb(13, 13, 13);}#chatgpt-mermaid-_r_q5_ .edge-pattern-dashed{stroke-dasharray:8,8;}#chatgpt-mermaid-_r_q5_ .node rect,#chatgpt-mermaid-_r_q5_ .node circle,#chatgpt-mermaid-_r_q5_ .node ellipse,#chatgpt-mermaid-_r_q5_ .node polygon{fill:rgb(222, 234, 251);stroke:rgb(83, 154, 248);stroke-width:1px;}#chatgpt-mermaid-_r_q5_ .relationshipLine{stroke:rgb(143, 143, 143);stroke-width:1px;fill:none;}#chatgpt-mermaid-_r_q5_ .marker{fill:none!important;stroke:rgb(143, 143, 143)!important;stroke-width:1;}#chatgpt-mermaid-_r_q5_ [data-look=neo].labelBkg{background-color:rgba(243, 243, 243, 0.5);}#chatgpt-mermaid-_r_q5_ .node .neo-node{stroke:rgb(83, 154, 248);}#chatgpt-mermaid-_r_q5_ [data-look="neo"].node rect,#chatgpt-mermaid-_r_q5_ [data-look="neo"].cluster rect,#chatgpt-mermaid-_r_q5_ [data-look="neo"].node polygon{stroke:url(#chatgpt-mermaid-_r_q5_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_q5_ [data-look="neo"].swimlane.cluster rect{filter:none;}#chatgpt-mermaid-_r_q5_ [data-look="neo"].node path{stroke:url(#chatgpt-mermaid-_r_q5_-gradient);stroke-width:1px;}#chatgpt-mermaid-_r_q5_ [data-look="neo"].node .outer-path{filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_q5_ [data-look="neo"].node .neo-line path{stroke:rgb(83, 154, 248);filter:none;}#chatgpt-mermaid-_r_q5_ [data-look="neo"].node circle{stroke:url(#chatgpt-mermaid-_r_q5_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_q5_ [data-look="neo"].node circle .state-start{fill:#000000;}#chatgpt-mermaid-_r_q5_ [data-look="neo"].icon-shape .icon{fill:url(#chatgpt-mermaid-_r_q5_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_q5_ [data-look="neo"].icon-shape .icon-neo path{stroke:url(#chatgpt-mermaid-_r_q5_-gradient);filter:drop-shadow( 1px 2px 2px rgba(185,185,185,1));}#chatgpt-mermaid-_r_q5_ :root{--mermaid-font-family:-apple-system-body,ui-sans-serif,-apple-system,system-ui,"Segoe UI",Helvetica,"Apple Color Emoji",Arial,sans-serif,"Segoe UI Emoji","Segoe UI Symbol";}USERSINTEGERidPKTEXTusernameUKTEXTemailUKTEXTpasswordTEXTroleMOVIESINTEGERidPKTEXTtitleINTEGERyearTEXTgenreREALratingTEXTdescriptionINTEGERcreated_byFKcreates
-
-
-
-
-
+Это означает, что один пользователь может добавить несколько фильмов, однако каждый фильм может быть связан только с одним пользователем. Связь осуществляется через поле created_by таблицы movies, которое ссылается на поле id таблицы users.
 SQL-структура базы данных
-В приложении используются следующие таблицы:
+Для создания таблиц используются следующие SQL-запросы:
+
+Создание таблицы пользователей:
 CREATE TABLE users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT NOT NULL UNIQUE,
@@ -434,6 +428,7 @@ CREATE TABLE users (
 );
 
 
+Создание таблицы фильмов:
 CREATE TABLE movies (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     title TEXT NOT NULL,
@@ -446,6 +441,9 @@ CREATE TABLE movies (
         REFERENCES users(id)
         ON DELETE SET NULL
 );
+
+
+Таким образом, структура базы данных обеспечивает хранение учётных записей пользователей, информации о фильмах и связь между ними. Использование первичных и внешних ключей, а также дополнительных ограничений позволяет поддерживать целостность данных.
 
 
 .
